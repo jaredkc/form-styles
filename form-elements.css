@@ -230,8 +230,10 @@ label:has(.field-radio) {
 }
 
 .field-pill [type='radio'],
-.field-pill [type='checkbox'] {
-  /* Visually hidden, but still focusable and in the accessibility tree */
+.field-pill [type='checkbox'],
+.field-announcer {
+  /* Visually hidden, but kept in the accessibility tree (pill inputs stay focusable).
+     .field-announcer is the live region added by form-validation.js */
   border: 0;
   clip-path: inset(50%);
   height: 1px;

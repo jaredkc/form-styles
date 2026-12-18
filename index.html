@@ -6,6 +6,7 @@
     <title>Form Styles - Kitchen Sink Fields</title>
     <link rel="stylesheet" href="form-elements.css" />
     <link rel="stylesheet" href="for-preview-only.css" />
+    <script src="form-validation.js" defer></script>
   </head>
   <body>
     <div class="preview-container">
@@ -21,8 +22,8 @@
 
           <label class="field-block">
             <span class="field-label">Text</span>
-            <input name="text-1" type="text" class="field-input" />
-            <small class="field-help">Add you description here</small>
+            <input name="text-1" type="text" class="field-input" aria-describedby="text-1-help" />
+            <small class="field-help" id="text-1-help">Add you description here</small>
           </label>
 
           <label class="field-block">

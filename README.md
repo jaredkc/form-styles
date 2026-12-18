@@ -6,7 +6,8 @@ Default form styles that are attractive, easy, and accessible.
 - Simple class names
 - Focus and active states
 - "Field-stack" variation to have the label appear as placeholder text and transition when the input is focused or has content
-- Validation styles without any JavaScript: error states with `:user-invalid`, success states with `:user-valid`
+- Validation styles that work without JavaScript: error states with `:user-invalid`, success states with `:user-valid`
+- Optional small script (`form-validation.js`) that keeps screen readers in step with the validation styles
 - Opt-in auto-sizing fields with `field-sizing: content`
 
 ## Example markup
@@ -17,9 +18,9 @@ Label wrapping the input:
 
 ```html
 <label class="field-block">
-  <span class="field-label">Input (text)*</span>
-  <input type="text" id="text-1" class="field-input" />
-  <small class="field-help">Add you description here</small>
+  <span class="field-label">Input (text) <span aria-hidden="true">*</span></span>
+  <input type="text" id="text-1" class="field-input" aria-describedby="text-1-help" required />
+  <small class="field-help" id="text-1-help">Add you description here</small>
 </label>
 ```
 
@@ -27,9 +28,9 @@ Non-wrapping label:
 
 ```html
 <div class="field-block">
-  <label class="field-label" for="text-2">Input (text 2)*</label>
-  <input type="text" id="text-2" class="field-input" />
-  <small class="field-help">Add you description here</small>
+  <label class="field-label" for="text-2">Input (text 2) <span aria-hidden="true">*</span></label>
+  <input type="text" id="text-2" class="field-input" aria-describedby="text-2-help" required />
+  <small class="field-help" id="text-2-help">Add you description here</small>
 </div>
 ```
 
@@ -46,6 +47,24 @@ Add a `.field-error` element inside the `.field-block`. It stays hidden until th
 ```
 
 For a form-level message, add `<p class="form-error">…</p>` inside the `<form>`. It shows while any field is `:user-invalid`.
+
+Link help text to its field with `aria-describedby`, as in the examples above, so screen readers read it with the field.
+
+### Screen reader support (optional script)
+
+CSS can show and hide error messages, but it can't tell assistive technology about them. Include `form-validation.js` to fill that gap, as Modern Web Guidance recommends:
+
+```html
+<script src="form-validation.js" defer></script>
+```
+
+It needs no extra markup. For each field it:
+
+- Sets `aria-invalid` to match `:user-invalid`, starting at `"false"` so empty required fields aren't announced as invalid on page load
+- Adds the `.field-error` from the same `.field-block` to the field's `aria-describedby` only while the error is shown (it gives the error an `id` if it has none)
+- Announces an error once, through one polite live region, when it appears after the user leaves or changes a field. After a failed submit, the browser focuses the first invalid field, which reads its error instead
+
+Without the script the visual validation still works; screen reader users just don't get the error state or message.
 
 ## Auto-sizing fields
 
