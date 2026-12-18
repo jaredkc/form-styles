@@ -32,6 +32,20 @@ Non-wrapping label:
 </div>
 ```
 
+## Validation messages
+
+Add a `.field-error` element inside the `.field-block`. It stays hidden until the field is `:user-invalid` (after the user edits and leaves it, or tries to submit). Word it as an error and say how to fix it.
+
+```html
+<label class="field-block">
+  <span class="field-label">Email <span aria-hidden="true">*</span></span>
+  <input type="email" name="email" class="field-input" required />
+  <span class="field-error">Error: enter an email address in the format you@example.com.</span>
+</label>
+```
+
+For a form-level message, add `<p class="form-error">…</p>` inside the `<form>`. It shows while any field is `:user-invalid`.
+
 ---
 
 ## Credits

@@ -37,10 +37,13 @@ Buttons - same height as field-input
   line-height: var(--input-line-height);
   padding: var(--input-pad-y) calc(var(--input-pad-x) * 2);
   text-decoration: none;
-  transition: all var(--input-transition-speed) ease-in-out;
+  /* Listing properties avoids transitioning layout properties (and CLS) */
+  transition: background-color var(--input-transition-speed) ease-in-out,
+    border-color var(--input-transition-speed) ease-in-out, color var(--input-transition-speed) ease-in-out,
+    box-shadow var(--input-transition-speed) ease-in-out;
 }
 .btn:hover,
-.btn:focus,
+.btn:focus-visible,
 .btn:active {
   background-color: var(--input-accent-dark);
 }
@@ -51,7 +54,7 @@ Buttons - same height as field-input
   color: var(--input-accent-medium);
 }
 .btn--outlined:hover,
-.btn--outlined:focus,
+.btn--outlined:focus-visible,
 .btn--outlined:active {
   background-color: var(--input-accent-light);
   border-color: var(--input-accent-dark);
@@ -61,7 +64,8 @@ Buttons - same height as field-input
 /* ------------------------------
 Form elements
 ------------------------------ */
-[class^='field'] {
+/* *= (not ^=) so it still matches when another class comes first, e.g. class="h-24 field-textarea" */
+[class*='field-'] {
   /* Using transition all here causes CLS */
   transition: box-shadow var(--input-transition-speed) ease, outline var(--input-transition-speed) ease,
     outline-offset var(--input-transition-speed) ease, border var(--input-transition-speed) ease,
@@ -99,50 +103,84 @@ Form elements
   background-position: right 0.5rem center;
   background-repeat: no-repeat;
   background-size: 1.5em 1.5em;
-  padding-right: 2.5rem;
+  padding-inline-end: 2.5rem;
+}
+
+.field-select:dir(rtl) {
+  background-position: left 0.5rem center;
+}
+
+.field-textarea {
+  resize: vertical;
 }
 
 /* Checkbox and radio */
 .field-checkbox,
 .field-radio {
+  /* Indicator icons, used as masks so they can be colored and survive forced-colors mode */
+  --field-icon-check: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z'/%3e%3c/svg%3e");
+  --field-icon-dash: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' xmlns='http://www.w3.org/2000/svg'%3e%3crect x='4' y='7' width='8' height='2' rx='1'/%3e%3c/svg%3e");
+  --field-icon-dot: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' xmlns='http://www.w3.org/2000/svg'%3e%3ccircle cx='8' cy='8' r='3'/%3e%3c/svg%3e");
+
   -webkit-appearance: none;
   -moz-appearance: none;
   appearance: none;
-  background-color: #fff;
-  background-origin: border-box;
-  border: 1px solid var(--input-border-color);
+  background-color: var(--input-background);
+  border: var(--input-border-width) solid var(--input-border-color);
+  box-sizing: border-box;
   color: var(--input-accent-medium);
   cursor: pointer;
-  display: inline-block;
+  display: inline-grid;
   flex-shrink: 0;
-  height: 1rem;
+  /* em so the control scales with its label text */
+  height: 1em;
   padding: 0;
-  width: 1rem;
+  place-content: center;
+  width: 1em;
 }
 
-.field-checkbox:checked,
+.field-checkbox::before,
+.field-radio::before {
+  background-color: var(--input-background);
+  content: '';
+  height: 1em;
+  -webkit-mask: var(--field-icon) no-repeat center / contain;
+  mask: var(--field-icon) no-repeat center / contain;
+  scale: 0;
+  transition: scale var(--input-transition-speed) ease;
+  width: 1em;
+}
+
+.field-checkbox:is(:checked, :indeterminate),
 .field-radio:checked {
   background-color: currentColor;
-  background-position: center;
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
   border-color: transparent;
 }
 
+.field-checkbox:is(:checked, :indeterminate)::before,
+.field-radio:checked::before {
+  scale: 1;
+}
+
 .field-checkbox {
+  --field-icon: var(--field-icon-check);
   border-radius: var(--input-radius);
 }
 
+.field-checkbox:indeterminate {
+  --field-icon: var(--field-icon-dash);
+}
+
 .field-radio {
+  --field-icon: var(--field-icon-dot);
   border-radius: 100%;
 }
 
-.field-checkbox:checked {
-  background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='white' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z'/%3e%3c/svg%3e");
-}
-
-.field-radio:checked {
-  background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='white' xmlns='http://www.w3.org/2000/svg'%3e%3ccircle cx='8' cy='8' r='3'/%3e%3c/svg%3e");
+@media (forced-colors: active) {
+  .field-checkbox::before,
+  .field-radio::before {
+    background-color: CanvasText;
+  }
 }
 
 label:has(.field-checkbox),
@@ -168,10 +206,15 @@ label:has(.field-radio) {
 
 .field-pill [type='radio'],
 .field-pill [type='checkbox'] {
-  clip: rect(0, 0, 0, 0);
-  overflow: hidden;
-  position: absolute;
+  /* Visually hidden, but still focusable and in the accessibility tree */
+  border: 0;
+  clip-path: inset(50%);
   height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  padding: 0;
+  position: absolute;
+  white-space: nowrap;
   width: 1px;
 }
 
@@ -191,18 +234,20 @@ label:has(.field-radio) {
   border-color: var(--input-border-color);
 }
 
-/* Shared focus styles */
-.btn:active,
-.btn:focus,
+/* Shared focus styles
+- Text fields show the ring on any focus (they take keyboard input either way)
+- Buttons, toggles and sliders only show it for keyboard focus (:focus-visible) */
+.btn:focus-visible,
 .field-input:active,
 .field-input:focus,
 .field-textarea:active,
 .field-textarea:focus,
 .field-select:active,
 .field-select:focus,
-.field-checkbox:focus,
-.field-radio:focus,
-.field-pill:focus-within {
+.field-checkbox:focus-visible,
+.field-radio:focus-visible,
+.field-range:focus-visible,
+.field-pill:has(:focus-visible) {
   box-shadow: 0 0 0 2px var(--input-background), 0 0 0 calc(2px + 2px) var(--input-accent-medium);
   outline: 2px solid transparent;
   outline-offset: 2px;
@@ -217,8 +262,9 @@ label:has(.field-radio) {
 }
 
 /* Shared disabled styles */
-[class^='field']:disabled,
-label:has(:disabled) {
+[class*='field-']:disabled,
+/* Only the control itself, so a disabled placeholder <option> doesn't match */
+label:has(:is(input, select, textarea):disabled) {
   cursor: not-allowed;
   color: var(--input-text-light);
   text-decoration: line-through;
@@ -244,7 +290,6 @@ label:has(:disabled) {
   border-radius: var(--input-radius);
   height: 6px;
   margin: 0;
-  outline: none;
   padding: 0;
 }
 .field-range::-webkit-slider-thumb {
@@ -305,7 +350,10 @@ Field stack
   line-height: var(--input-line-height);
   padding: var(--input-pad-y) var(--input-pad-x);
   transform: translateY(0);
-  transition: all var(--input-transition-speed) ease;
+  /* Label is absolutely positioned, so these don't shift surrounding layout */
+  transition: background-color var(--input-transition-speed) ease, font-size var(--input-transition-speed) ease,
+    left var(--input-transition-speed) ease, padding var(--input-transition-speed) ease,
+    transform var(--input-transition-speed) ease;
   position: absolute;
   left: 0;
   top: 0;
@@ -313,10 +361,10 @@ Field stack
 
 .field-stack input:focus ~ .field-label,
 .field-stack input:not(:placeholder-shown) ~ .field-label,
-.field-stack input:-webkit-autofill ~ .field-label,
+.field-stack input:is(:autofill, :-webkit-autofill) ~ .field-label,
 .field-stack textarea:focus ~ .field-label,
 .field-stack textarea:not(:placeholder-shown) ~ .field-label,
-.field-stack textarea:-webkit-autofill ~ .field-label,
+.field-stack textarea:is(:autofill, :-webkit-autofill) ~ .field-label,
 .field-stack select ~ .field-label {
   background: var(--input-background);
   font-size: var(--input-text-xs);
@@ -337,38 +385,47 @@ Validation
   border-color: var(--input-error);
 }
 
-form:user-invalid [type='submit'] {
-  cursor: not-allowed;
-  opacity: 0.5;
+/* Error messages are real elements (not ::after content) so screen readers can read them
+   and they can be linked to the field with aria-describedby.
+   Hidden until the user has interacted with an invalid field, or tried to submit. */
+.field-error,
+.form-error {
+  color: var(--input-error);
+  display: none;
 }
 
-form:user-invalid::before {
-  content: attr(data-invalid-text);
-  display: block;
-  color: var(--input-error);
+.field-error {
+  font-size: var(--input-text-xs);
+}
+
+.form-error {
   margin-bottom: 1rem;
 }
 
-label:has(input:user-invalid),
-label:has(select:user-invalid),
-label:has(textarea:user-invalid),
-label:has(input:user-invalid) .field-label,
-label:has(select:user-invalid) .field-label,
-label:has(textarea:user-invalid) .field-label {
+.field-block:has(:user-invalid) .field-error,
+form:has(:user-invalid) .form-error {
+  display: block;
+}
+
+/* Works for both wrapping labels and the non-wrapping .field-block markup */
+label:has(:user-invalid),
+.field-block:has(:user-invalid) .field-label {
   color: var(--input-error);
 }
 
-label:has(input:user-invalid) input,
-label:has(select:user-invalid) select,
-label:has(textarea:user-invalid) textarea {
-  background-color: var(--input-error-background);
+:is(.field-input, .field-textarea, .field-select, .field-checkbox, .field-radio):user-invalid {
   border-color: var(--input-error);
 }
 
-label:has(input:user-invalid)::after,
-label:has(input:user-invalid)::after,
-label:has(input:user-invalid)::after {
-  content: attr(data-invalid-text);
-  display: block;
-  font-size: var(--input-text-xs);
+:is(.field-input, .field-textarea, .field-select):user-invalid {
+  background-color: var(--input-error-background);
+}
+
+/* ------------------------------
+Reduced motion
+------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --input-transition-speed: 0ms;
+  }
 }

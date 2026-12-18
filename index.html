@@ -9,11 +9,14 @@
   </head>
   <body>
     <div class="preview-container">
-      <form data-invalid-text="Fix the highlighted errors to submit">
+      <form>
         <div class="preview-grid">
-          <label class="field-block" data-invalid-text="Please enter a valid email address">
-            <span class="field-label">Email *</span>
-            <input name="email-1" type="email" class="field-input" placeholder="john@example.com" required />
+          <p class="form-error">Error: fix the highlighted fields, then submit again.</p>
+
+          <label class="field-block">
+            <span class="field-label">Email <span aria-hidden="true">*</span></span>
+            <input name="email-1" type="email" class="field-input" placeholder="john@example.com" autocomplete="email" required />
+            <span class="field-error">Error: enter an email address in the format you@example.com.</span>
           </label>
 
           <label class="field-block">
@@ -23,11 +26,13 @@
           </label>
 
           <label class="field-block">
-            <span class="field-label">Select</span>
-            <select name="select-1" class="field-select">
+            <span class="field-label">Select <span aria-hidden="true">*</span></span>
+            <select name="select-1" class="field-select" required>
+              <option value="" disabled selected>Choose an option</option>
               <option>Option 1</option>
               <option>Option 2</option>
             </select>
+            <span class="field-error">Error: choose an option.</span>
           </label>
 
           <label class="field-block">
@@ -101,11 +106,16 @@
             </label>
           </fieldset>
 
+          <label class="field-block">
+            <span class="field-label">Range</span>
+            <input name="range-1" type="range" class="field-range" />
+          </label>
+
           <hr />
 
           <div>
-            <input type="submit" value="Submit" class="btn" />
-            <input type="reset" value="Reset" class="btn btn--outlined" />
+            <button type="submit" class="btn">Submit</button>
+            <button type="reset" class="btn btn--outlined">Reset</button>
           </div>
         </div>
       </form>
