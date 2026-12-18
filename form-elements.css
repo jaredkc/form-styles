@@ -7,6 +7,7 @@
   --input-border-width: 1px;
   --input-error-background: #fef2f2;
   --input-error: #991b1b;
+  --input-success: #166534;
   --input-line-height: 1.5rem;
   --input-pad-x: 0.75rem;
   --input-pad-y: 0.5rem;
@@ -112,6 +113,30 @@ Form elements
 
 .field-textarea {
   resize: vertical;
+}
+
+/* ------------------------------
+Auto-sizing fields (field-sizing: content)
+- Add .field-autosize to an input, textarea or select to have it grow and shrink with its content
+- Progressive enhancement: unsupported browsers keep the default fixed size
+------------------------------ */
+.field-input.field-autosize,
+.field-select.field-autosize {
+  /* Explicit widths override field-sizing, and flex/grid parents stretch children */
+  align-self: start;
+  field-sizing: content;
+  max-inline-size: 100%;
+  min-inline-size: 15ch;
+  width: auto;
+}
+
+.field-textarea.field-autosize {
+  /* Keep a stable width so it only grows vertically (avoids jumps when the placeholder is replaced) */
+  field-sizing: content;
+  height: auto;
+  max-block-size: 10lh;
+  min-block-size: 3lh;
+  width: 100%;
 }
 
 /* Checkbox and radio */
@@ -419,6 +444,20 @@ label:has(:user-invalid),
 
 :is(.field-input, .field-textarea, .field-select):user-invalid {
   background-color: var(--input-error-background);
+}
+
+/* Success state, after the user has interacted with the field.
+   Limited to fields with a constraint, so optional free-text fields don't all turn green. */
+:is(.field-input, .field-textarea, .field-select):is(
+    [required],
+    [pattern],
+    [minlength],
+    [min],
+    [max],
+    [type='email'],
+    [type='url']
+  ):user-valid {
+  border-color: var(--input-success);
 }
 
 /* ------------------------------

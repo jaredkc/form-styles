@@ -6,7 +6,8 @@ Default form styles that are attractive, easy, and accessible.
 - Simple class names
 - Focus and active states
 - "Field-stack" variation to have the label appear as placeholder text and transition when the input is focused or has content
-- Validation styles without any JavaScript
+- Validation styles without any JavaScript: error states with `:user-invalid`, success states with `:user-valid`
+- Opt-in auto-sizing fields with `field-sizing: content`
 
 ## Example markup
 
@@ -45,6 +46,36 @@ Add a `.field-error` element inside the `.field-block`. It stays hidden until th
 ```
 
 For a form-level message, add `<p class="form-error">…</p>` inside the `<form>`. It shows while any field is `:user-invalid`.
+
+## Auto-sizing fields
+
+Add `.field-autosize` to a `.field-input`, `.field-textarea` or `.field-select` to make it grow and shrink with its content. Textareas keep their width and grow between 3 and 10 lines; inputs and selects grow sideways from a 15ch minimum. Browsers without `field-sizing` support keep the normal fixed size.
+
+```html
+<textarea name="notes" class="field-textarea field-autosize"></textarea>
+```
+
+## Success states
+
+Fields with a constraint (`required`, `pattern`, `minlength`, `min`, `max`, or `type="email"` / `type="url"`) get a green border once the user has entered a valid value. Change the colour with `--input-success`.
+
+---
+
+## Contributing: follow Modern Web Guidance
+
+Changes to these styles should follow the [Modern Web Guidance](https://developer.chrome.com/docs/modern-web-guidance) skills, so the project keeps using current platform features (such as `:user-invalid`, `:has()` and `field-sizing`) with the fallbacks they need, rather than older workarounds.
+
+Before adding or changing a control, search for the relevant guide and read it:
+
+```bash
+npx -y modern-web-guidance@latest search "style checkboxes and radio buttons"
+```
+
+```bash
+npx -y modern-web-guidance@latest retrieve "checkbox"
+```
+
+Check new styles against the guide's browser support notes: features that are not yet Baseline widely available should be progressive enhancements that degrade gracefully.
 
 ---
 
