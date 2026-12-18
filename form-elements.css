@@ -465,10 +465,13 @@ Forced colors (e.g. Windows High Contrast)
     background-color: CanvasText;
   }
 
+  /* forced-color-adjust: none stops the browser drawing a Canvas "backplate" behind
+     the label text, which would hide the HighlightText label on the Highlight fill */
   .field-pill:has(input:checked) {
     background-color: Highlight;
     border-color: Highlight;
     color: HighlightText;
+    forced-color-adjust: none;
   }
 
   .field-range {
