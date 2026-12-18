@@ -280,11 +280,12 @@ label:has(.field-radio) {
   outline-offset: 2px;
 }
 
+/* Pressed state. Checked toggles are skipped, or the light background hides their fill while pressed */
 .field-input:active,
 .field-textarea:active,
 .field-select:active,
-.field-checkbox:active,
-.field-radio:active {
+.field-checkbox:not(:checked, :indeterminate):active,
+.field-radio:not(:checked):active {
   background-color: var(--input-accent-light);
 }
 
@@ -408,10 +409,6 @@ Field stack
 /* ------------------------------
 Validation
 ------------------------------ */
-.input-error {
-  border-color: var(--input-error);
-}
-
 /* Error messages are real elements (not ::after content) so screen readers can read them
    and they can be linked to the field with aria-describedby.
    Hidden until the user has interacted with an invalid field, or tried to submit. */
