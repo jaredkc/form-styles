@@ -307,42 +307,12 @@ label:has(:is(input, select, textarea):disabled) {
   padding: 0 0.5rem;
 }
 
+/* Native slider tinted with the accent color. The browser handles the track, thumb,
+   filled portion and High Contrast mode. Older browsers show their default color. */
 .field-range {
-  appearance: none;
-  background-color: var(--input-border-color);
-  border-radius: var(--input-radius);
-  height: 6px;
+  accent-color: var(--input-accent-medium);
+  cursor: pointer;
   margin: 0;
-  padding: 0;
-}
-.field-range::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  background: var(--input-accent-medium);
-  border-radius: 50%;
-  cursor: pointer;
-  height: 18px;
-  width: 18px;
-}
-.field-range::-webkit-slider-thumb:hover {
-  transform: scale(1.2);
-}
-.field-range:active::-webkit-slider-thumb {
-  transform: scale(1.2);
-}
-.field-range::-moz-range-thumb {
-  background: var(--input-accent-medium);
-  border: 0;
-  border-radius: 50%;
-  cursor: pointer;
-  height: 18px;
-  width: 18px;
-}
-.field-range::-moz-range-thumb:hover {
-  transform: scale(1.2);
-}
-.field-range:active::-moz-range-thumb {
-  transform: scale(1.2);
 }
 
 /* ------------------------------
@@ -472,16 +442,6 @@ Forced colors (e.g. Windows High Contrast)
     border-color: Highlight;
     color: HighlightText;
     forced-color-adjust: none;
-  }
-
-  .field-range {
-    background-color: GrayText;
-  }
-  .field-range::-webkit-slider-thumb {
-    background: CanvasText;
-  }
-  .field-range::-moz-range-thumb {
-    background: CanvasText;
   }
 }
 
