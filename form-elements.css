@@ -201,12 +201,6 @@ Auto-sizing fields (field-sizing: content)
   border-radius: 100%;
 }
 
-@media (forced-colors: active) {
-  .field-checkbox::before,
-  .field-radio::before {
-    background-color: CanvasText;
-  }
-}
 
 label:has(.field-checkbox),
 label:has(.field-radio) {
@@ -225,7 +219,8 @@ label:has(.field-radio) {
   border: 1px solid var(--input-border-color);
   cursor: pointer;
   display: inline-flex;
-  margin: 3px 8px 3px 0;
+  margin-block: 3px;
+  margin-inline: 0 8px;
   padding: 0.25rem 1rem;
 }
 
@@ -380,10 +375,10 @@ Field stack
   transform: translateY(0);
   /* Label is absolutely positioned, so these don't shift surrounding layout */
   transition: background-color var(--input-transition-speed) ease, font-size var(--input-transition-speed) ease,
-    left var(--input-transition-speed) ease, padding var(--input-transition-speed) ease,
+    inset-inline-start var(--input-transition-speed) ease, padding var(--input-transition-speed) ease,
     transform var(--input-transition-speed) ease;
   position: absolute;
-  left: 0;
+  inset-inline-start: 0;
   top: 0;
 }
 
@@ -396,7 +391,7 @@ Field stack
 .field-stack select ~ .field-label {
   background: var(--input-background);
   font-size: var(--input-text-xs);
-  left: calc(var(--input-pad-x) - 0.25rem + var(--input-border-width));
+  inset-inline-start: calc(var(--input-pad-x) - 0.25rem + var(--input-border-width));
   padding: 0 0.25rem;
   transform: translateY(-55%);
 }
@@ -457,6 +452,37 @@ label:has(:user-invalid),
     [type='url']
   ):user-valid {
   border-color: var(--input-success);
+}
+
+/* ------------------------------
+Forced colors (e.g. Windows High Contrast)
+- The browser replaces author colors with system colors, so anything shown only
+  by a background color disappears. These use system colors, which are kept.
+------------------------------ */
+@media (forced-colors: active) {
+  .field-checkbox::before,
+  .field-radio::before {
+    background-color: CanvasText;
+  }
+
+  /* forced-color-adjust: none stops the browser drawing a Canvas "backplate" behind
+     the label text, which would hide the HighlightText label on the Highlight fill */
+  .field-pill:has(input:checked) {
+    background-color: Highlight;
+    border-color: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+
+  .field-range {
+    background-color: GrayText;
+  }
+  .field-range::-webkit-slider-thumb {
+    background: CanvasText;
+  }
+  .field-range::-moz-range-thumb {
+    background: CanvasText;
+  }
 }
 
 /* ------------------------------
